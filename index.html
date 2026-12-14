@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardioMetrics | داشبورد ارزیابی خطر قلبی</title>
+  <style>
+    /* ================= FONTS & RESET ================= */
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f7f9fc;
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 2rem;
+      color: #1e293b;
+    }
+
+    /* ================= MAIN DASHBOARD ================= */
+    .dashboard {
+      display: flex;
+      flex-direction: row-reverse; /* RTL layout */
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 
+        0 20px 40px -10px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 0, 0, 0.02);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ================= SIDEBAR (RIGHT) ================= */
+    .sidebar {
+      width: 320px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      top: 30%;
+      right: 0;
+      width: 100%;
+      height: 1px;
+      background: repeating-linear-gradient(90deg,
+        transparent 0px,
+        transparent 20px,
+        rgba(255, 255, 255, 0.05) 20px,
+        rgba(255, 255, 255, 0.2) 25px,
+        rgba(255, 255, 255, 0.05) 30px,
+        transparent 50px);
+      animation: ecgMove 6s linear infinite;
+    }
+
+    @keyframes ecgMove {
+      0% { transform: translateX(-20px); }
+      100% { transform: translateX(20px); }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ef4444;
+      font-size: 1.2rem;
+    }
+
+    .brand-text h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text p {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    .sidebar-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-block h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .info-block p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.8;
+    }
+
+    .info-block strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-top: auto;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-content {
+      flex: 1;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header-section {
+      margin-bottom: 2.5rem;
+    }
+
+    .header-section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-section p {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Form Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .input-container {
+      position: relative;
+    }
+
+    .input-container label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-container input {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      color: #0f172a;
+      font-size: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+      direction: ltr; /* Keep numbers LTR */
+      text-align: left;
+    }
+
+    .input-container input:focus {
+      background: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+    }
+
+    .input-container input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 0.9rem;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    .input-container .unit {
+      position: absolute;
+      left: 1rem; /* RTL adjustment */
+      top: 2.4rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    /* Submit Button */
+    .btn-analyze {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 1.1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-analyze:hover {
+      background: #1e293b;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3);
+    }
+
+    /* ================= RESULT OVERLAY ================= */
+    .result-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 2rem;
+    }
+
+    .result-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gauge-container {
+      width: 220px;
+      height: 220px;
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #f1f5f9;
+      stroke-width: 12;
+      stroke-linecap: round;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: #dc2626;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 565;
+      stroke-dashoffset: 565;
+      transition: stroke-dashoffset 1s cubic-bezier(0.175, 0.885, 0.32, 1.275), stroke 0.3s ease;
+    }
+
+    .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .gauge-percentage {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .gauge-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    .result-text {
+      text-align: center;
+      max-width: 400px;
+    }
+
+    .result-text h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      letter-spacing: -0.5px;
+    }
+
+    .result-text h3.high { color: #dc2626; }
+    .result-text h3.low { color: #16a34a; }
+
+    .result-text p {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+
+    .btn-reset {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard {
+        flex-direction: column;
+        border-radius: 24px;
+      }
+      .sidebar {
+        width: 100%;
+        padding: 2rem;
+      }
+      .main-content {
+        padding: 2rem;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    
+    <!-- LEFT SIDEBAR (RTL Right) -->
+    <div class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">❤️</div>
+        <div class="brand-text">
+          <h1>CardioMetrics</h1>
+          <p>داشبورد ارزیابی خطر</p>
+        </div>
+      </div>
+
+      <div class="sidebar-info">
+        <div class="info-block">
+          <h3>الگوریتم</h3>
+          <p><strong>درخت تصمیم‌گیری C5.0</strong><br>بهینه‌شده برای پیش‌بینی آریتمی قلبی و حملات قلبی.</p>
+        </div>
+        <div class="info-block">
+          <h3>شاخص‌های ورودی</h3>
+          <p>۶ شاخص کلیدی بالینی استخراج‌شده از نوار قلب و سوابق بیمار.</p>
+        </div>
+      </div>
+
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <div class="status-text">سیستم آنلاین</div>
+      </div>
+    </div>
+
+    <!-- RIGHT MAIN CONTENT -->
+    <div class="main-content">
+      
+      <div class="header-section">
+        <h2>ارزیابی بیمار</h2>
+        <p>پارامترهای بالینی زیر را برای بررسی وضعیت خطر وارد کنید.</p>
+      </div>
+
+      <form id="riskForm">
+        <div class="form-grid">
+          
+          <div class="input-container">
+            <label>شاخص توده بدنی (BMI)</label>
+            <input type="number" id="bmi" placeholder="مثلاً 0.392" step="0.001" required>
+            <span class="unit">kg/m²</span>
+          </div>
+
+          <div class="input-container">
+            <label>دامنه موج P</label>
+            <input type="number" id="p_wave_amplitude" placeholder="مثلاً 0.153" step="0.001" required>
+            <span class="unit">mV</span>
+          </div>
+
+          <div class="input-container">
+            <label>نسبت LF/HF</label>
+            <input type="number" id="lf_hf_ratio" placeholder="مثلاً 1.760" step="0.001" required>
+            <span class="unit">ratio</span>
+          </div>
+
+          <div class="input-container">
+            <label>معکوس‌شدن موج T</label>
+            <input type="number" id="t_wave_inversion" placeholder="مثلاً 0.689" step="0.001" required>
+            <span class="unit">mV</span>
+          </div>
+
+          <div class="input-container">
+            <label>فاصله QT</label>
+            <input type="number" id="qt_interval" placeholder="مثلاً 435.050" step="0.1" required>
+            <span class="unit">ms</span>
+          </div>
+
+          <div class="input-container">
+            <label>ضربان قلب</label>
+            <input type="number" id="heart_rate" placeholder="مثلاً 125.686" step="0.1" required>
+            <span class="unit">BPM</span>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn-analyze">
+          اجرای ارزیابی
+        </button>
+      </form>
+
+    </div>
+
+    <!-- RESULT OVERLAY -->
+    <div class="result-overlay" id="resultOverlay">
+      <div class="gauge-container">
+        <svg class="gauge-svg" viewBox="0 0 200 200">
+          <circle class="gauge-bg" cx="100" cy="100" r="90"></circle>
+          <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="90"></circle>
+        </svg>
+        <div class="gauge-text">
+          <div class="gauge-percentage" id="gaugePercent">0%</div>
+          <div class="gauge-label">امتیاز خطر</div>
+        </div>
+      </div>
+
+      <div class="result-text">
+        <h3 id="resultTitle">—</h3>
+        <p id="resultDesc"></p>
+        <button class="btn-reset" id="resetBtn">ارزیابی جدید</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= DECISION TREE LOGIC =================
+    function assessRisk(data) {
+      const { bmi, p_wave_amplitude, lf_hf_ratio, t_wave_inversion, qt_interval, heart_rate } = data;
+
+      if (bmi > 0.392) {
+        if (p_wave_amplitude > 0.153) return 0;
+        else {
+          if (lf_hf_ratio > 1.760) {
+            if (t_wave_inversion <= 0.689) return 0;
+            else return p_wave_amplitude <= 0.188 ? 1 : 0;
+          } else return 0;
+        }
+      } else {
+        if (qt_interval > 435.050) {
+          if (t_wave_inversion <= 0.655) {
+            if (qt_interval <= 441.924) {
+              if (t_wave_inversion <= 0.540) return 1;
+              else return p_wave_amplitude <= 0.130 ? 1 : 0;
+            } else return 1;
+          } else {
+            if (p_wave_amplitude <= 0.159) {
+              if (t_wave_inversion <= 0.738) {
+                return t_wave_inversion <= 0.657 ? 0 : 1;
+              } else {
+                return bmi <= 0.479 ? 1 : 0;
+              }
+            } else return 0;
+          }
+        } else {
+          if (lf_hf_ratio > 2.114) {
+            if (t_wave_inversion <= 0.415) return 1;
+            else {
+              if (lf_hf_ratio <= 2.497) {
+                if (lf_hf_ratio <= 2.208) {
+                  return qt_interval <= 446.134 ? 0 : 1;
+                } else {
+                  if (p_wave_amplitude <= 0.208) {
+                    if (t_wave_inversion <= 0.595) return 1;
+                    else {
+                      if (bmi <= 0.528) return 1;
+                      else {
+                        if (t_wave_inversion <= 0.631) return 1;
+                        else return p_wave_amplitude <= 0.160 ? 0 : 1;
+                      }
+                    }
+                  } else return 0;
+                }
+              } else return 1;
+            }
+          } else return 0;
+        }
+      }
+    }
+
+    // ================= UI LOGIC =================
+    const form = document.getElementById('riskForm');
+    const overlay = document.getElementById('resultOverlay');
+    const gaugeFill = document.getElementById('gaugeFill');
+    const gaugePercent = document.getElementById('gaugePercent');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultDesc = document.getElementById('resultDesc');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const circumference = 2 * Math.PI * 90;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const data = {
+        bmi: parseFloat(document.getElementById('bmi').value) || 0,
+        p_wave_amplitude: parseFloat(document.getElementById('p_wave_amplitude').value) || 0,
+        lf_hf_ratio: parseFloat(document.getElementById('lf_hf_ratio').value) || 0,
+        t_wave_inversion: parseFloat(document.getElementById('t_wave_inversion').value) || 0,
+        qt_interval: parseFloat(document.getElementById('qt_interval').value) || 0,
+        heart_rate: parseFloat(document.getElementById('heart_rate').value) || 0
+      };
+
+      const risk = assessRisk(data);
+
+      overlay.classList.add('active');
+
+      if (risk === 1) {
+        gaugeFill.style.stroke = '#dc2626';
+        gaugeFill.style.strokeDashoffset = '0';
+        gaugePercent.textContent = 'پر خطر';
+        gaugePercent.style.color = '#dc2626';
+        
+        resultTitle.textContent = 'ریسک بالا شناسایی شد';
+        resultTitle.className = 'high';
+        resultDesc.innerHTML = 'الگوریتم درخت تصمیم‌گیری نشان‌دهنده یک <strong>پروفایل پرخطر</strong> است. مداخله پزشکی فوری و مشاوره با متخصص قلب و عروق به شدت توصیه می‌شود.';
+      } else {
+        gaugeFill.style.stroke = '#16a34a';
+        gaugeFill.style.strokeDashoffset = '113'; 
+        gaugePercent.textContent = 'کم خطر';
+        gaugePercent.style.color = '#16a34a';
+
+        resultTitle.textContent = 'پروفایل کم‌خطر';
+        resultTitle.className = 'low';
+        resultDesc.innerHTML = 'الگوریتم درخت تصمیم‌گیری نشان‌دهنده یک <strong>پروفایل کم‌خطر</strong> است. پیگیری‌های دوره‌ای و حفظ سبک زندگی سالم توصیه می‌شود.';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      overlay.classList.remove('active');
+      setTimeout(() => {
+        gaugeFill.style.strokeDashoffset = circumference;
+      }, 300);
+    });
+  </script>
+</body>
+</html>
